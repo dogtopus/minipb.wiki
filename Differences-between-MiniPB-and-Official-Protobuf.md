@@ -15,3 +15,7 @@ This is not possible on Google's Protobuf due to cross-compatibility between pac
 ## Over-sized vint
 
 In MiniPB, all vint-based types except for signed 2's complement (type `t`) can have arbitrary length. Meaning you can theoretically store things like an RSA 2048 public key inside type `V` fields. This is, however, obviously not supported on Protobuf since Protobuf attempts to map vints to native integer types. Handling of over-sized integers also does not seem to be well defined in official Protobuf documentation. Therefore when maximum compatibility with Protobuf is desired, it is recommended to use only 32-bit or 64-bit numbers or bitmask the numbers to be within 32-bit or 64-bit range before serializing.
+
+## No support for groups
+
+Protobuf field groups (`group <name> { ... }`) are officially deprecated and MiniPB doesn not implement support for groups and the required field types (3 and 4).
