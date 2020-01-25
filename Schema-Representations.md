@@ -1,0 +1,70 @@
+MiniPB supports two schema representations natively: format string and key-value format list.
+
+## Format String
+
+In this mode the schema is represented in a similar format as `struct.Struct` would accept, with some key differences:
+
+- There is no byte order mark since it is not necessary (Protobuf data fields are always little endian)
+- The type repeat count is a suffix (`i3`) instead of a prefix (`3i`)
+- In addition to the suffixes, there are also prefixes that specify field properties (like `required`, `repeated` and `repeated [packed=true]`).
+- Although some of the type characters are interchangable with the format characters in struct, one should **NOT** assume that every struct format character works the same way as the MiniPB type character.
+
+### Syntax
+The format string generally follows the following syntax:
+
+```
+[prefix]<type>[suffix]...
+```
+
+### Prefixes
+
+| Prefix | Protobuf equivalent | Comments |
+| - | - | - |
+| `*` | `required ...` | (1) |
+| `+` | `repeated ...` | (2) |
+| `#` | `repeated ... [packed=true]` | (3) |
+| `[` | `message <name> { ... }; <name> ...` | (4)
+
+(1): The field cannot be set as `None` once this is set.
+
+(2): Accepts/returns a tuple of objects. Each repeated field can only have one type of data present (like an array)
+
+(3): Although it is currently possible to use packed repeated field with strings/bytes in MiniPB, it is not recommended since Google's Protobuf implementation does not allow packed strings/bytes due to compatibility between packed and non-packed fields which MiniPB does not currently support.
+
+(4): Embedded message. Must be in the format of `[<format_string_for_embedded_message>]`. Accepts/returns a tuple of objects that matches the enclosed format string/schema, must end with `]`.
+
+### Types
+
+The `type` can be one of the following:
+
+| Type | Protobuf type | Python type | Comments |
+| - | - | - | - |
+| `i` | sfixed32 | int | 32-bit signed integer, little endian |
+| `I` | fixed32 | int | 32-bit unsigned integer, little endian |
+| `q` | sfixed64 | int | 64-bit signed integer, little endian |
+| `Q` | fixed64 | int | 64-bit unsigned integer, little endian |
+| `l` | sfixed32 | int | Alias of `i` |
+| `L` | sfixed32 | int | Alias of `I` |
+| `f` | float | float | 32-bit float |
+| `d` | double | float | 64-bit float |
+| `a` | bytes | bytes | |
+| `b` | bool | bool | |
+| `z` | sint32, sint64 | int | Signed vint encoded with zigzag (2) |
+| `t` | int32, int64 | int | Signed vint encoded with two's complement (1) (2) |
+| `T` | uint32, uint64 | int | Unsigned vint encoded with two's complement (2) |
+| `U` | string | str | UTF-8 encoding is assumed |
+| `v` | sint32, sint64 | int | Alias of `z` |
+| `V` | uint32, uint64 | int | Alias of `T` |
+| `x` | empty field | | |
+
+(1): Encoding negative integers with this type is generally not recommended since the serialized result will take the full 64 bit space (10 bytes vint) when the absolute value is small. However some protocols do use it when the negative vaule case is very occasional.
+
+(2): MiniPB does not enforce 32-bit and 64-bit constraints on any vints. Manual bitmasking before serializing (e.g. via `value &= 0xffffffff`) might be a good idea when maximum compatibility with Protobuf is desired.
+
+### Suffixes
+
+Currently the suffix is only used as the type repeat count. (e.g. `i3` is the same as `iii` and both set the field 1, 2 and 3 to the type `sfixed32`)
+
+## Key-value format list
+
+TODO
