@@ -27,11 +27,11 @@ The format string generally follows the following syntax:
 
 (1): The field cannot be set as `None` once this is set.
 
-(2): Accepts/returns a tuple of objects. Each repeated field can only have one type of data present (like an array)
+(2): Accepts/returns a tuple of objects. Each repeated field can only have one type of data present (like an array).
 
 (3): Although it is currently possible to use packed repeated field with strings/bytes in MiniPB, it is not recommended since Google's Protobuf implementation does not allow packed strings/bytes due to compatibility between packed and non-packed fields which MiniPB does not currently support.
 
-(4): Embedded message. Must be in the format of `[<format_string_for_embedded_message>]`. Accepts/returns a tuple of objects that matches the enclosed format string/schema, must end with `]`.
+(4): Embedded message. Must be in the format of `[<format_string_for_embedded_message>]`. Accepts/returns a tuple of objects that matches the enclosed format string/schema. Must end with `]`. Can be used with the other prefixes (in the format of e.g. `+[...]`)
 
 ### Types
 
