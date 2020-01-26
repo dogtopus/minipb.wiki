@@ -9,11 +9,17 @@ In this mode the schema is represented in a similar format as `struct.Struct` wo
 - In addition to the suffixes, there are also prefixes that specify field properties (like `required`, `repeated` and `repeated [packed=true]`).
 - Although some of the type characters are interchangable with the format characters in struct, one should **NOT** assume that every struct format character works the same way as the MiniPB type character.
 
+Initialize the `Wire` object with a given `format_string` by doing
+
+```python
+minipb.Wire(format_string)
+```
+
 ### Syntax
 The format string generally follows the following syntax:
 
 ```
-[prefix]<type>[suffix]...
+[prefix]<type-character>[suffix]...
 ```
 
 ### Prefixes
@@ -35,7 +41,7 @@ The format string generally follows the following syntax:
 
 ### Types
 
-The `type` can be one of the following:
+The `type-character` represents primitive Protobuf types and can be one of the following:
 
 | Type | Protobuf type | Python type | Comments |
 | - | - | - | - |
@@ -67,4 +73,35 @@ Currently the suffix is only used as the type repeat count. (e.g. `i3` is the sa
 
 ## Key-value format list
 
-TODO
+Key-value format list uses the same type representation system as the format string, while adding extra information so that it is possible for `Wire` to accept and output dictionaries instead of tuples.
+
+The format is similar to `Structure._fields_` attribute in `ctypes`, in the format of
+
+```python
+schema = (
+    (key, type), # Variant 1: normal field, or
+    (key, other_schema), # Variant 2: embedded message, or
+    (key, '<prefix>[', other_schema), # Variant 3: embedded message with required/repeated property
+    ...
+)
+```
+
+where the key matches the dictionary key in the input and output object.
+
+In the first variant, `type` is a string that follows the syntax of
+
+```
+[prefix]<type-character>
+```
+
+where `type-character` can be any valid type characters listed in the previous section except the `x` (skip) type. The `prefix` can be any valid prefixes except `[` (start of embedded message) since embedded messages are handled with Variant 2 and 3. In other words, `type` is a format string that describes **exactly one** non-skipped and primitive-typed field. Type repeat count is also implicitly disallowed due to obvious reasons.
+
+To represent consecutive empty fields, one can set the `type` to
+
+```
+x[count]
+```
+
+where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like type repeat count).
+
+To add an embedded message, simply replace `type` with another format list (Variation 2). In case of a required or repeated embedded message field, set the `type` to `<prefix>[` and add the format list after `type` (Variation 3). In this case `prefix` can be any valid prefixes except for `[`. Note that using `#` on embedded messages is possible but non-standard and discouraged, as per [Differences between MiniPB and Official Protobuf](../Differences-between-MiniPB-and-Official-Protobuf#packed-stringsbytes).
