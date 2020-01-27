@@ -4,8 +4,8 @@ MiniPB supports two schema representations natively: format string and key-value
 
 In this mode the schema is represented in a similar format as `struct.Struct` would accept, with some key differences:
 
-- There is no byte order mark since it is not necessary (Protobuf data fields are always little endian)
-- The type repeat count is a suffix (`i3`) instead of a prefix (`3i`)
+- There is no option to specify byte order and alignment since it is not necessary (Protobuf data fields are always little endian)
+- The field copy count works the same as struct's repeat count, but it is a suffix (`i3`) instead of a prefix (`3i`)
 - In addition to the suffixes, there are also prefixes that specify field properties (like `required`, `repeated` and `repeated [packed=true]`).
 - Although some of the type characters are interchangable with the format characters in struct, one should **NOT** assume that every struct format character works the same way as the MiniPB type character.
 
@@ -31,7 +31,7 @@ The format string generally follows the following syntax:
 | `#` | `repeated ... [packed=true]` | (3) |
 | `[` | `message <name> { ... }; <name> ...` | (4)
 
-(1): The field cannot be set as `None` once this is set.
+(1): The field that has this prefix cannot be set as `None`.
 
 (2): Accepts/returns a tuple of objects. Each repeated field can only have one type of data present (like an array).
 
@@ -69,7 +69,7 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 
 ### Suffixes
 
-Currently the suffix is only used as the type repeat count. (e.g. `i3` is the same as `iii` and both set the field 1, 2 and 3 to the type `sfixed32`)
+Currently the suffix is only used as the field copy count. (e.g. `i3` is the same as `iii` and both set the field 1, 2 and 3 to the type `sfixed32`)
 
 ## Key-value format list
 
@@ -94,7 +94,7 @@ In the first variant, `type` is a string that follows the syntax of
 [prefix]<type-character>
 ```
 
-where `type-character` can be any valid type characters listed in the previous section except the `x` (skip) type. The `prefix` can be any valid prefixes except `[` (start of embedded message) since embedded messages are handled with Variant 2 and 3. In other words, `type` is a format string that describes **exactly one** non-skipped and primitive-typed field. Type repeat count is also implicitly disallowed due to obvious reasons.
+where `type-character` can be any valid type characters listed in the previous section except the `x` (skip) type. The `prefix` can be any valid prefixes except `[` (start of embedded message) since embedded messages are handled with Variant 2 and 3. In other words, `type` is a format string that describes **exactly one** non-skipped and primitive-typed field. Field copying is also implicitly disallowed due to obvious reasons.
 
 To represent consecutive empty fields, one can set the `type` to
 
@@ -102,6 +102,6 @@ To represent consecutive empty fields, one can set the `type` to
 x[count]
 ```
 
-where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like type repeat count). In this case `key` is also ignored since there will be no keys assigned to intentionally skipped fields.
+where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like field copy count). In this case `key` is also ignored since there will be no keys assigned to intentionally skipped fields.
 
 To add an embedded message, simply replace `type` with another format list (Variation 2). In case of a required or repeated embedded message field, set the `type` to `<prefix>[` and add the format list after `type` (Variation 3). In this case `prefix` can be any valid prefixes except for `[`. Also note that using `#` on embedded messages is possible but non-standard and discouraged, as per [Differences between MiniPB and Official Protobuf](../Differences-between-MiniPB-and-Official-Protobuf#packed-stringsbytes).
