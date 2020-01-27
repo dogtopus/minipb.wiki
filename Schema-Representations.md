@@ -56,7 +56,7 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 | `a` | bytes | bytes | |
 | `b` | bool | bool | |
 | `z` | sint32, sint64 | int | Signed vint encoded with zigzag (2) |
-| `t` | int32, int64 | int | Signed vint encoded with two's complement (1) (2) |
+| `t` | int32, int64 | int | Signed vint encoded with two's complement (1) |
 | `T` | uint32, uint64 | int | Unsigned vint encoded with two's complement (2) |
 | `U` | string | str | UTF-8 encoding is assumed |
 | `v` | sint32, sint64 | int | Alias of `z` |
@@ -65,7 +65,7 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 
 (1): Encoding negative integers with this type is generally not recommended since the serialized result will take the full 64 bit space (10 bytes vint) when the absolute value is small. However some protocols do use it when the negative vaule case is very occasional.
 
-(2): MiniPB does not enforce 32-bit and 64-bit constraints on any vints. Manual bitmasking before serializing (e.g. via `value &= 0xffffffff`) might be a good idea when maximum compatibility with Protobuf is desired.
+(2): MiniPB does not enforce 32-bit and 64-bit constraints on any unsigned vints (`T`) and signed vints that use zigzag encoding (`z`). If maximum compatibility with Protobuf is desired, manual bitmasking before serializing (e.g. via `value &= 0xffffffff`) might be a good idea.
 
 ### Suffixes
 
