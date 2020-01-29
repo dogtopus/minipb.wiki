@@ -23,3 +23,7 @@ Protobuf field groups (`group <name> { ... }`) are officially deprecated and Min
 ## Theoretically unlimited length of bytes/strings
 
 Protobuf assumes the length field of bytes (and also encoded strings) can fit into a unsigned 32-bit integer. Therefore the maximum length of bytes and encoded strings are 2**32 bytes long. MiniPB however does not enforce this and can encode/decode bytes and strings of arbitrary length as long as the Python implementation and free memory allows.
+
+## Unknown fields
+
+Currently all unknown fields will be **discarded** and no API exists to retrieve them.
