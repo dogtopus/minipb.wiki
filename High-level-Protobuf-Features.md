@@ -4,7 +4,7 @@ MiniPB focuses on serialization/deserialization of primitive Protobuf types. As 
 
 ## Enums
 
-In Protobuf, `enum`s are treated as integers at low level. In MiniPB they are also being treated as integers. This means it is possible to use Python's `enum.IntEnum` to simulate a Protobuf `enum`.
+In Protobuf, `enum`s are treated as 32-bit signed vints at low level. This means it is possible to use Python's `enum.IntEnum` along with field type `t` to simulate a Protobuf `enum`.
 
 For example, give the following example copied from Protobuf documentation:
 
@@ -27,7 +27,19 @@ message SearchRequest {
 }
 ```
 
-First construct the `IntEnum` by
+First you write the schema like this:
+
+```python
+import minipb
+
+search_req_schema = minipb.Wire((
+    ('query', 'U'),
+    ('page_number', 't'),
+    ('result_per_page', 't'),
+    ('corpus', 't'), # Note that we are using the regular t type
+))
+
+Then you construct the `IntEnum` by
 
 ```python
 import enum
@@ -42,22 +54,23 @@ class Corpus(enum.IntEnum):
     VIDEO = 6
 ```
 
-Then, on a deserialized message `request`, one can use
+Then, on a deserialized message `request` (via `request = search_req_schema.decode(<some_msg>)`), you can use
 
 ```python
 corpus = Corpus(request['corpus'])
 ```
 
-to turn the integer field `corpus` into an enum item. Similarly, during encoding, one can specify
+to turn the integer field `corpus` into an enum item. Similarly, during encoding, you can use
 
 ```python
-msg = {
+request = {
     ...
     'corpus': Corpus.WEB
     ...
 }
+msg = search_req_schema.encode(request)
 ```
 
-in the message that is going to be encoded.
+to encode the message using an enum item. Note that this only works with IntEnum/IntFlag because they will be implicitly converted to a regular `int` during message encoding.
 
 TODO: MicroPython
