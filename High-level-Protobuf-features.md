@@ -1,3 +1,5 @@
+(Highly WIP)
+
 MiniPB focuses on serialization/deserialization of primitive Protobuf types. As a result, most of the high-level Protobuf features are intentionally not implemented in MiniPB. Below documents how to simulate some of these features in user code.
 
 ## Enums
