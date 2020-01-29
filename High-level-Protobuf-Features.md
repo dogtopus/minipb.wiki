@@ -8,7 +8,6 @@ In Protobuf, `enum`s are treated as 32-bit signed vints at low level. This means
 
 For example, give the following example copied from Protobuf documentation:
 
-`enum.IntEnum` 
 ```proto
 message SearchRequest {
   string query = 1;
@@ -38,6 +37,7 @@ search_req_schema = minipb.Wire((
     ('result_per_page', 't'),
     ('corpus', 't'), # Note that we are using the regular t type
 ))
+```
 
 Then you construct the `IntEnum` by
 
