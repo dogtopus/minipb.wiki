@@ -2,7 +2,7 @@ Despite being mostly compatible with Protobuf, there are several cases where Min
 
 ## No support for `.proto` files
 
-Probably the most obvious one. MiniPB only supports the more light-weight format strings and key-value format list natively. Although adding protoc support is theoretically possible it is not yet implemented.
+Probably the most obvious one. MiniPB only supports the more light-weight (yet specific to MiniPB) format strings and key-value format list natively. Although adding protoc support is theoretically possible it is not yet implemented.
 
 ## Packed and non-packed repeated fields are not interchangable
 
