@@ -54,7 +54,7 @@ class Corpus(enum.IntEnum):
     VIDEO = 6
 ```
 
-Now, you can use the following code to deserialize the incoming `msg` and turn the integer field `corpus` into an enum item on the:
+Now, you can use the following code to deserialize the incoming `msg` and read the integer field `corpus` as an enum item:
 
 ```python
 request = search_req_schema.decode(msg)
