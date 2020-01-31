@@ -39,7 +39,7 @@ search_req_schema = minipb.Wire((
 ))
 ```
 
-Then you construct the `IntEnum` by
+Then you construct the `Corpus` enum class by inheriting the `IntEnum` base class.
 
 ```python
 import enum
@@ -54,13 +54,14 @@ class Corpus(enum.IntEnum):
     VIDEO = 6
 ```
 
-Then, on a deserialized message `request` (via `request = search_req_schema.decode(<some_msg>)`), you can use
+Now, you can use the following code to deserialize the incoming `msg` and turn the integer field `corpus` into an enum item on the:
 
 ```python
+request = search_req_schema.decode(msg)
 corpus = Corpus(request['corpus'])
 ```
 
-to turn the integer field `corpus` into an enum item. Similarly, during encoding, you can use
+Similarly, during serialization, you can use this to serialize a message with vint field(s) filled with enum item(s):
 
 ```python
 request = {
@@ -71,7 +72,7 @@ request = {
 msg = search_req_schema.encode(request)
 ```
 
-to encode the message using an enum item. Note that this only works with IntEnum/IntFlag because they will be implicitly converted to a regular `int` during message encoding.
+Note that this only works with IntEnum/IntFlag because they will be implicitly converted to a regular `int` during message encoding.
 
 TODO: MicroPython
 
