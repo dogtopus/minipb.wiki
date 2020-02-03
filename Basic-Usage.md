@@ -49,3 +49,9 @@ decoded = schema.decode(encoded)
 # Alternatively, use this to do one-off deserialization without explicitly create a `Wire` object.
 decoded = minipb.decode('UV', encoded)
 ```
+
+## Schema-less encoding/decoding
+
+MiniPB offers the `RawWire` class that encodes and decodes data without a schema. For decoding it simply splits all the fields in the serialized bytes into a list of dictionaries that contains all the information included in the original serialized data. Similarly the encoding assembles the output from the decoder back to bytes.
+
+TODO: add examples
