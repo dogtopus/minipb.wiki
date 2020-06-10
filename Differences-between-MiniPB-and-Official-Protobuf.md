@@ -14,7 +14,7 @@ This is not possible on Google's Protobuf due to cross-compatibility between pac
 
 ## Over-sized vint
 
-In MiniPB, all vint-based types except for signed 2's complement (type `t`) can have arbitrary length. Meaning you can theoretically store things like an RSA 2048 public key inside type `V` fields. This is, however, obviously not supported on Protobuf since Protobuf attempts to map vints to native integer types. Handling of over-sized integers also does not seem to be well defined in official Protobuf documentation. Therefore when maximum compatibility with Protobuf is desired, it is recommended to use only 32-bit or 64-bit numbers or bitmask the numbers to be within 32-bit or 64-bit range before serializing.
+In MiniPB, all vint-based types except for ones based on signed 2's complement encoding (i.e. type `t` and derivatives) can have arbitrary length. Meaning you can theoretically store things like an RSA 2048 public key inside type `V` fields. This is, however, obviously not supported on Protobuf since Protobuf attempts to map vints to native integer types. Handling of over-sized integers also does not seem to be well defined in official Protobuf documentation. Therefore when maximum compatibility with Protobuf is desired, it is recommended to use only 32-bit or 64-bit numbers or bitmask the numbers to be within 32-bit or 64-bit range before serializing.
 
 ## No support for groups
 
@@ -22,7 +22,7 @@ Protobuf field groups (`group <name> { ... }`) are officially deprecated and Min
 
 ## Theoretically unlimited length of bytes/strings
 
-Protobuf assumes the length field of bytes (and also encoded strings) can fit into a unsigned 32-bit integer. Therefore the maximum length of bytes and encoded strings are 2**32 bytes long. MiniPB however does not enforce this and can encode/decode bytes and strings of arbitrary length as long as the Python implementation and free memory allows.
+Protobuf assumes the length field of bytes (and also encoded strings) can fit into a unsigned 32-bit integer. Therefore the maximum length of bytes and encoded strings are 2**32 bytes long. MiniPB however does not enforce this and can encode/decode bytes and strings of arbitrary length as long as the Python implementation and free memory allows. (See also [Over-sized vint](#over-sized-vint))
 
 ## Unknown fields
 
