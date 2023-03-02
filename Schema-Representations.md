@@ -53,7 +53,7 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 | `L` | sfixed32 | int | Alias of `I` |
 | `f` | float | float | 32-bit float |
 | `d` | double | float | 64-bit float |
-| `a` | bytes | bytes | "ASCII" type. This was a reference to Ruby's `Array#pack` directive. |
+| `a` | bytes | bytes | "ASCII" type. This was a reference to Ruby `Array#pack` directive rather than Python struct format string. |
 | `b` | bool | bool | |
 | `z` | sint32, sint64 | int | Signed vint encoded with zigzag (2) |
 | `t` | int32, int64 | int | Signed vint encoded with two's complement (1) |
