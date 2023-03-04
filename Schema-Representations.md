@@ -69,7 +69,15 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 
 ### Suffixes
 
-Currently the suffix is only used as the field copy count. (e.g. `i3` is the same as `iii` and both set the field 1, 2 and 3 to the type `sfixed32`)
+Currently there are 2 types of suffixes: field copy count and field seek (since 2.0.0). They must be used in this order:
+
+```
+[field_copy_count][@<field_seek>]
+```
+
+Field copy count duplicates the type to several adjacent fields (e.g. `i3` is the same as `iii` and both set the field 1, 2 and 3 to the type `sfixed32`).
+
+Field seek specifies which ID is used for the current field. It also resets the starting point for subsequent fields (e.g. `v@3U` will define a `sint32|sint64` at field 3 and a `string` at field 4). Overlapping fields are not allowed and will cause the parser to raise a `BadFormatString` exception. In format string mode, the fields are mapped to Python tuple in the order they show up (e.g. `v@3v@1` on input `(1, 2)` will set field 1 to 2 and field 3 to 1). In key-value format list mode, the fields are mapped to the keys they belong to (if it's not obvious enough).
 
 ## Key-value format list
 
