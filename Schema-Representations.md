@@ -79,6 +79,8 @@ Field copy count duplicates the type to several adjacent fields (e.g. `i3` is th
 
 Field seek specifies which ID is used for the current field. It also resets the starting point for subsequent fields (e.g. `v@3U` will define a `sint32|sint64` at field 3 and a `string` at field 4). Overlapping fields are not allowed and will cause the parser to raise a `BadFormatString` exception. In format string mode, the fields are mapped to Python tuple in the order they show up (e.g. `v@3v@1` on input `(1, 2)` will set field 1 to 2 and field 3 to 1). In key-value format list mode, the fields are mapped to the keys they belong to (if it's not obvious enough).
 
+In addition to being a suffix, field seek can also be used after an embedded message in format string mode (e.g. `[v]@2`). Similarly, in key-value format list mode, appending field seek to embedded message type is also possible. Refer below for the exact format.
+
 ## Key-value format list
 
 Key-value format list uses the same type representation system as the format string, while adding extra information so that it is possible for `Wire` to accept and output dictionaries instead of tuples.
@@ -89,7 +91,7 @@ The format is similar to `Structure._fields_` attribute in `ctypes`, in the form
 schema = (
     (key, type), # Variant 1: normal field, or
     (key, other_schema), # Variant 2: embedded message, or
-    (key, '<prefix>[', other_schema), # Variant 3: embedded message with required/repeated property
+    (key, '{prefix}[{@<field_seek>}', other_schema), # Variant 3: embedded message with required/repeated property and/or field seek
     ...
 )
 ```
@@ -99,7 +101,7 @@ where the key matches the dictionary key in the input and output object.
 In the first variant, `type` is a string that follows the syntax of
 
 ```
-[prefix]<type-character>
+[prefix]<type-character>[@<field_seek>]
 ```
 
 where `type-character` can be any valid type characters listed in the previous section except the `x` (skip) type. The `prefix` can be any valid prefixes except `[` (start of embedded message) since embedded messages are handled with Variant 2 and 3. In other words, `type` is a format string that describes **exactly one** non-skipped and primitive-typed field. Field copying is also implicitly disallowed due to obvious reasons.
@@ -107,7 +109,7 @@ where `type-character` can be any valid type characters listed in the previous s
 To represent consecutive empty fields, one can set the `type` to
 
 ```
-x[count]
+x[count][@<field_seek>]
 ```
 
 where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like field copy count). In this case `key` is also ignored since there will be no keys assigned to intentionally skipped fields.
