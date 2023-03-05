@@ -58,7 +58,8 @@ The `type-character` represents primitive Protobuf types and can be one of the f
 | `z` | sint32, sint64 | int | Signed vint encoded with zigzag (2) |
 | `t` | int32, int64 | int | Signed vint encoded with two's complement (1) |
 | `T` | uint32, uint64 | int | Unsigned vint encoded with two's complement (2) |
-| `U` | string | str | UTF-8 encoding is assumed |
+| `U` | string | str | "Unicode" type (contrary to `a`) strings. UTF-8 encoding is assumed |
+| `u` | string | str | Alias of `U` (since 2.0.0) |
 | `v` | sint32, sint64 | int | Alias of `z` |
 | `V` | uint32, uint64 | int | Alias of `T` |
 | `x` | empty field | | |
