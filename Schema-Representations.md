@@ -116,3 +116,9 @@ x[count][@<field_seek>]
 where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like field copy count). In this case `key` is also ignored since there will be no keys assigned to intentionally skipped fields.
 
 To add an embedded message, simply replace `type` with another format list (Variant 2). In case of a required or repeated embedded message field or field seeking, set the `type` to `<prefix>[` (or `[` if only doing field seek), followed by `@<field_seek>` (if needed) and add the format list after `type` (Variant 3). In this case `prefix` can be any valid prefixes except for `[`. Also note that using `#` on embedded messages is possible but non-standard and discouraged, as per [Differences between MiniPB and Official Protobuf](Differences-between-MiniPB-and-Official-Protobuf#packed-stringsbytes).
+
+## Object serialization mode
+
+Object serialization mode provides a `Message` class that can be inherited to create a class capable of serializing/deserializing the state of their instances.
+
+TODO add more information about it.
