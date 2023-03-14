@@ -117,8 +117,49 @@ where the `count` is the number of consecutive fields that are marked empty. If 
 
 To add an embedded message, simply replace `type` with another format list (Variant 2). In case of a required or repeated embedded message field or field seeking, set the `type` to `<prefix>[` (or `[` if only doing field seek), followed by `@<field_seek>` (if needed) and add the format list after `type` (Variant 3). In this case `prefix` can be any valid prefixes except for `[`. Also note that using `#` on embedded messages is possible but non-standard and discouraged, as per [Differences between MiniPB and Official Protobuf](Differences-between-MiniPB-and-Official-Protobuf#packed-stringsbytes).
 
-## Object serialization mode
+## Message class
 
-Object serialization mode provides a `Message` class that can be inherited to create a class capable of serializing/deserializing the state of their instances.
+MiniPB provides a special `Message` class that can be inherited to create a class capable of serializing/deserializing the state of their instances.
 
-TODO add more information about it.
+Translating a proto into a Message class:
+
+```protobuf
+    message Person {
+      required string name = 1; // *U
+      required int32 id = 2; // *t
+      optional string email = 3; // U
+
+      // enums are not supported natively in minipb. Use enums.IntEnum with a int field instead.
+      enum PhoneType {
+        MOBILE = 0;
+        HOME = 1;
+        WORK = 2;
+      }
+
+      message PhoneNumber { // [
+        required string number = 1; // *U
+        optional PhoneType type = 2 [default = HOME]; // t
+      } // ]
+
+      repeated PhoneNumber phone = 4; // +[*Ut]
+    }
+```
+
+```python
+from minipb import TYPE_STRING, TYPE_INT32, process_message_fields, Message, Field
+
+@process_message_fields
+class Person(Message):
+    name   = Field(1, TYPE_STRING, required=True)
+    id     = Field(2, TYPE_INT, required=True)
+    email  = Field(3, TYPE_STRING)
+
+    @process_message_fields
+    class PhoneNumber(Message):
+        number = Field(1, TYPE_STRING, required=True)
+        type   = Field(2, TYPE_INT)
+
+    phone  = Field(4, PhoneNumber, repeated=True)
+```
+
+TODO: adding more info.
