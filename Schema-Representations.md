@@ -1,4 +1,74 @@
-MiniPB supports two schema representations natively: format string and key-value format list.
+MiniPB supports 3 schema representations natively: `Message` class, format string and key-value format list.
+
+## Message class
+
+MiniPB provides a special `Message` class that can be inherited to create a class capable of serializing/deserializing the state of their instances.
+
+Translating a proto into a Message class:
+
+```protobuf
+    message Person {
+      required string name = 1; // *U
+      required int32 id = 2; // *t
+      optional string email = 3; // U
+
+      // enums are not supported natively in minipb. Use enums.IntEnum with a int field instead.
+      enum PhoneType {
+        MOBILE = 0;
+        HOME = 1;
+        WORK = 2;
+      }
+
+      message PhoneNumber { // [
+        required string number = 1; // *U
+        optional PhoneType type = 2 [default = HOME]; // t
+      } // ]
+
+      repeated PhoneNumber phone = 4; // +[*Ut]
+    }
+```
+
+```python
+from minipb import TYPE_STRING, TYPE_INT, process_message_fields, Message, Field
+
+@process_message_fields
+class Person(Message):
+    name   = Field(1, TYPE_STRING, required=True)
+    id     = Field(2, TYPE_INT, required=True)
+    email  = Field(3, TYPE_STRING)
+
+    @process_message_fields
+    class PhoneNumber(Message):
+        number = Field(1, TYPE_STRING, required=True)
+        type   = Field(2, TYPE_INT)
+
+    phone  = Field(4, PhoneNumber, repeated=True)
+```
+
+Supported Field Types
+| MiniPB Type | Protobuf type | Python type | Comments |
+| - | - | - | - |
+| TYPE_SFIXED32 | sfixed32 | int | 32-bit signed integer, little endian |
+| TYPE_FIXED32 | fixed32 | int | 32-bit unsigned integer, little endian |
+| TYPE_SFIXED64 | sfixed64 | int | 64-bit signed integer, little endian |
+| TYPE_FIXED64 | fixed64 | int | 64-bit unsigned integer, little endian |
+| TYPE_FLOAT | float | float | 32-bit float |
+| TYPE_DOUBLE | double | float | 64-bit float |
+| TYPE_BYTES | bytes | bytes | "ASCII" type. This was a reference to Ruby `Array#pack` directive rather than Python struct format string. |
+| TYPE_BOOL | bool | bool | |
+| TYPE_SINT | sint32, sint64 | int | Signed vint encoded with zigzag (2) |
+| TYPE_INT| int32, int64 | int | Signed vint encoded with two's complement (1) |
+| TYPE_UINT | uint32, uint64 | int | Unsigned vint encoded with two's complement (2) |
+| TYPE_STRING | string | str | "Unicode" type (contrary to `a`) strings. UTF-8 encoding is assumed |
+| TYPE_EMPTY | empty field | | |
+
+Supported Field Options (True/False)
+| MiniPB Option | Comments |
+| - | - |
+| required | Is field required?  NOTE: proto3 no longer supports required fields |
+| repeated | Is field repeated? |
+| repeated_packed | Is field repeated and should be packed?  Within MiniPB, recommended only for numerical types |
+
 
 ## Format String
 
@@ -116,50 +186,3 @@ x[count][@<field_seek>]
 where the `count` is the number of consecutive fields that are marked empty. If no `count` specified it defaults to 1 (i.e. works exactly like field copy count). In this case `key` is also ignored since there will be no keys assigned to intentionally skipped fields.
 
 To add an embedded message, simply replace `type` with another format list (Variant 2). In case of a required or repeated embedded message field or field seeking, set the `type` to `<prefix>[` (or `[` if only doing field seek), followed by `@<field_seek>` (if needed) and add the format list after `type` (Variant 3). In this case `prefix` can be any valid prefixes except for `[`. Also note that using `#` on embedded messages is possible but non-standard and discouraged, as per [Differences between MiniPB and Official Protobuf](Differences-between-MiniPB-and-Official-Protobuf#packed-stringsbytes).
-
-## Message class
-
-MiniPB provides a special `Message` class that can be inherited to create a class capable of serializing/deserializing the state of their instances.
-
-Translating a proto into a Message class:
-
-```protobuf
-    message Person {
-      required string name = 1; // *U
-      required int32 id = 2; // *t
-      optional string email = 3; // U
-
-      // enums are not supported natively in minipb. Use enums.IntEnum with a int field instead.
-      enum PhoneType {
-        MOBILE = 0;
-        HOME = 1;
-        WORK = 2;
-      }
-
-      message PhoneNumber { // [
-        required string number = 1; // *U
-        optional PhoneType type = 2 [default = HOME]; // t
-      } // ]
-
-      repeated PhoneNumber phone = 4; // +[*Ut]
-    }
-```
-
-```python
-from minipb import TYPE_STRING, TYPE_INT32, process_message_fields, Message, Field
-
-@process_message_fields
-class Person(Message):
-    name   = Field(1, TYPE_STRING, required=True)
-    id     = Field(2, TYPE_INT, required=True)
-    email  = Field(3, TYPE_STRING)
-
-    @process_message_fields
-    class PhoneNumber(Message):
-        number = Field(1, TYPE_STRING, required=True)
-        type   = Field(2, TYPE_INT)
-
-    phone  = Field(4, PhoneNumber, repeated=True)
-```
-
-TODO: adding more info.
