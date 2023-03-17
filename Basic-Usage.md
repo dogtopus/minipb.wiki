@@ -42,6 +42,36 @@ Pros
 Cons
 * For microcontrollers, introduces Object management overhead.  May not be suitable for memory constrained applications
 
+### Format string
+
+```python
+import minipb
+
+### Encode/Decode a message with the Wire object and Format String
+hello_world_msg = minipb.Wire('U')
+
+# Encode a message
+encoded_msg = hello_world_msg.encode('Hello world!')
+# encoded_message == b'\n\x0cHello world!'
+
+# Decode a message
+decoded_msg = hello_world_msg.decode(encoded_msg)
+# decoded_msg == ('Hello world!',)
+```
+
+Usage
+* Define a schema by passing a format-string to the `Wire` object
+* `wire_instance.encode()` takes a tuple of objects and outputs a bytes object
+* `Wire.decode()` takes a bytes object and outputs a tuple of objects
+
+
+Pros
+* Least memory overhead of all 3 approaches, no dicts required for input/output
+
+Cons
+* Format-string may be harder to work with compared to Message class approach
+* Does not support readily support the specification of non-consecutive field-numbers
+* Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
 ### Key-value schema
 
@@ -78,36 +108,7 @@ Cons
 * Does not support readily support non-consecutive field-numbers
 * Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
-### Format string
 
-```python
-import minipb
-
-### Encode/Decode a message with the Wire object and Format String
-hello_world_msg = minipb.Wire('U')
-
-# Encode a message
-encoded_msg = hello_world_msg.encode('Hello world!')
-# encoded_message == b'\n\x0cHello world!'
-
-# Decode a message
-decoded_msg = hello_world_msg.decode(encoded_msg)
-# decoded_msg == ('Hello world!',)
-```
-
-Usage
-* Define a schema by passing a format-string to the `Wire` object
-* `wire_instance.encode()` takes a tuple of objects and outputs a bytes object
-* `Wire.decode()` takes a bytes object and outputs a tuple of objects
-
-
-Pros
-* Least memory overhead of all 3 approaches, no dicts required for input/output
-
-Cons
-* Format-string may be harder to work with compared to Message class approach
-* Does not support readily support the specification of non-consecutive field-numbers
-* Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
 ## Serialize/Deserialize
 
