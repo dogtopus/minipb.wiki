@@ -1,31 +1,113 @@
 ## Creating schema
 
-MiniPB takes either a format string or a key-value format list as the schema.
+MiniPB supports 3 different flavors of schema declaration methods: Message classes (object serialization), Key-value schema (dict serialization), format string (tuple serialization).  The expected Input/Output formats and Pros/Cons listed below each approach
 
-The main difference between these two methods is the format of the input/output data. A format-string-loaded `Wire` object serializes/deserializes given objects like `struct`. That is, `decode()` takes multiple arguments as the input and outputs a bytes object. `encode()` takes a bytes object and outputs a tuple. A key-value-format-list-loaded `Wire` object, on the other hand, behaves more like a conventional object serializer/deserializer (like `json`). That is, `encode()` takes a single dictionary with keys corresponding to the schema and outputs a bytes object. `decode()` takes a bytes object and outputs a dictionary.
+### Message class
+```python
+import minipb
 
-As for the pros and cons, format string offers more compact code while key-value format list makes the serialization/deserialization code more readable and allows easier e.g. ORM support via Marshmallow.
+### Encode/Decode a Message with schema defined via Fields
+@minipb.process_message_fields
+class HelloWorldMessage(minipb.Message):
+    msg = minipb.Field(1, minipb.TYPE_STRING)
 
-To create the schema using format string, use:
+# Creating a Message instance
+#   Method 1: init with kwargs work!
+msg_obj = HelloWorldMessage(msg='Hello world!')
+
+#   Method 2: from_dict, iterates over all Field's declared in order on the class
+msg_obj = HelloWorldMessage.from_dict({'msg': 'Hello world!'})
+
+# Encode a message
+encoded_msg = msg_obj.encode()
+# encoded_message == b'\n\x0cHello world!'
+
+# Decode a message
+decoded_msg_obj = HelloWorldMessage.decode(encoded_msg)
+# decoded_msg == HelloWorldMessage(msg='Hello world!')
+
+decoded_dict = decoded_msg_obj.to_dict()
+# decoded_dict == {'msg': 'Hello world!'}
+```
+
+Usage
+* Define a schema by subclassing `Message` and use `Field`s and the `@process_message_fields` decorator
+* `instance.encode()` outputs a bytes object
+* `MessageClass.decode()` takes a bytes object and returns an instance of the `MessageClass`
+
+Pros
+* Most Pythonic way to work with dataclass like objects
+* Allows for the specification of non-consecutive field-numbers (useful if you're mirroring an existing .proto definition)
+
+Cons
+* For microcontrollers, introduces Object management overhead.  May not be suitable for memory constrained applications
+
+
+### Key-value schema
 
 ```python
 import minipb
 
-schema = minipb.Wire('UV')
+### Encode/Decode a message with the Wire object and Key-Value Schema
+# Create the Wire object with schema
+hello_world_msg = minipb.Wire([
+    ('msg', 'U') # 'U' means UTF-8 string.
+])
+
+# Encode a message
+encoded_msg = hello_world_msg.encode({
+    'msg': 'Hello world!'
+})
+# encoded_message == b'\n\x0cHello world!'
+
+# Decode a message
+decoded_msg = hello_world_msg.decode(encoded_msg)
+# decoded_msg == {'msg': 'Hello world!'}
 ```
 
-Alternatively, to create the schema using key-value format list, use:
+Usage
+* Define a schema by passing a key-value-format-list to the `Wire` object
+* `wire_instance.encode()` takes a single dictionary with keys corresponding to the schema and outputs a bytes object
+* `Wire.decode()` takes a bytes objective and outputs a dictionary
+
+Pros
+* Less Object management overhead vs Message class approach
+
+Cons
+* Key-value-format-list may be harder to work with compared to Message class approach
+* Does not support readily support non-consecutive field-numbers
+* Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
+
+### Format string
 
 ```python
 import minipb
 
-schema = minipb.Wire((
-    ('some_string', 'U'),
-    ('some_int', 'V'),
-))
+### Encode/Decode a message with the Wire object and Format String
+hello_world_msg = minipb.Wire('U')
+
+# Encode a message
+encoded_msg = hello_world_msg.encode('Hello world!')
+# encoded_message == b'\n\x0cHello world!'
+
+# Decode a message
+decoded_msg = hello_world_msg.decode(encoded_msg)
+# decoded_msg == ('Hello world!',)
 ```
 
-See [Schema Representations](./Schema-Representations) for list of available format characters and their corresponding Protobuf primitive type.
+Usage
+* Define a schema by passing a format-string to the `Wire` object
+* `wire_instance.encode()` takes a tuple of objects and outputs a bytes object
+* `Wire.decode()` takes a bytes object and outputs a tuple of objects
+
+
+Pros
+* Least memory overhead of all 3 approaches, no dicts required for input/output
+
+Cons
+* Format-string may be harder to work with compared to Message class approach
+* Does not support readily support the specification of non-consecutive field-numbers
+* Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
 ## Serialize/Deserialize
 
