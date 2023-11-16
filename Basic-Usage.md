@@ -37,7 +37,7 @@ Usage
 
 Pros
 * Most Pythonic way to work with dataclass like objects
-* Allows for the specification of non-consecutive field-numbers (useful if you're mirroring an existing .proto definition)
+* Explicitly allows for the specification of non-consecutive field-numbers (useful if you're mirroring an existing .proto definition)
 
 Cons
 * For microcontrollers, introduces Object management overhead.  May not be suitable for memory constrained applications
