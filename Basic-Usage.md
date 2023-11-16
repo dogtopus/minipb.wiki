@@ -70,7 +70,7 @@ Pros
 
 Cons
 * Format-string may be harder to work with compared to Message class approach
-* Does not support readily support the specification of non-consecutive field-numbers
+* Does not directly support the specification of non-consecutive field-numbers (need to use field seek to emulate such behavior)
 * Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
 ### Key-value schema
@@ -105,7 +105,7 @@ Pros
 
 Cons
 * Key-value-format-list may be harder to work with compared to Message class approach
-* Does not support readily support non-consecutive field-numbers
+* Does not directly support non-consecutive field-numbers (need to use field seek to emulate such behavior)
 * Must explicitly include `TYPE_EMPTY` fields to preserve field numbers
 
 
