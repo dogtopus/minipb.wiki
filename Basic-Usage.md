@@ -37,7 +37,7 @@ Usage
 
 Pros
 * Most Pythonic way to work with dataclass like objects
-* Best IDE support (for completion, typing especially when used with CPython, etc.)
+* Best IDE support (for completion, typing, etc.)
 * Explicitly allows for the specification of non-consecutive field-numbers (useful if you're mirroring an existing .proto definition)
 
 Cons
